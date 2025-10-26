@@ -39,10 +39,12 @@ class ViewController: UIViewController, UITableViewDataSource, UITableViewDelega
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        let movie = sender as! String
-        let destination = segue.destination as! DetailsViewController
-        
-        destination.movieTitle = movie
+        if segue.identifier == "mSegue" {
+            let movie = sender as! String
+            let destination = segue.destination as! DetailsViewController
+            
+            destination.movieTitle = movie
+        }
     }
     
 

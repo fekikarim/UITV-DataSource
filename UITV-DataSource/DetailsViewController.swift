@@ -6,11 +6,13 @@
 //
 
 import UIKit
+import CoreData
 
 class DetailsViewController: UIViewController {
     
-    //var
+    // var
     var movieTitle: String?
+    //var movieDescription: String?
     
     // Widgets
     @IBOutlet weak var movieImage: UIImageView!
@@ -25,7 +27,62 @@ class DetailsViewController: UIViewController {
         // Do any additional setup after loading the view.
     }
     
-
+    // Functions
+    func insertItem() {
+        // 3 etapes primordiaux au CRUD
+        let appDelegate = UIApplication.shared.delegate as! AppDelegate
+        let persistentContainer = appDelegate.persistentContainer
+        let managedContext = persistentContainer.viewContext    // [NSManagedObject]
+        
+        let entityDescription = NSEntityDescription.entity(forEntityName: "Movie", in: managedContext)
+        let movie = NSManagedObject(entity: entityDescription!, insertInto: managedContext)
+        
+        movie.setValue(movieTitle!, forKey: "mName")
+        
+        do {
+            try managedContext.save()
+            print("INSERTED SUCCESSFULLY")
+        } catch {
+            print("FAILED TO INSERT")
+        }
+    }
+    
+    // ifExist
+    func checkMovie() -> Bool {
+        var exist = false
+        
+        let appDelegate = UIApplication.shared.delegate as! AppDelegate
+        let persistentContainer = appDelegate.persistentContainer
+        let managedContext = persistentContainer.viewContext    
+        
+        let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: "Movie")
+        let predicate = NSPredicate(format: "mName == %@", movieTitle!)
+        fetchRequest.predicate = predicate
+        
+        do {
+            let result = try managedContext.fetch(fetchRequest)
+            if result.count > 0 {
+                exist = true
+            }
+        } catch {
+            print("FAILED TO INSERT")
+        }
+        
+        return exist
+    }
+    
+    // IBactions
+    @IBAction func saveMovie(_ sender: Any) {
+        if checkMovie() {
+            let alert = UIAlertController(title: "Error", message: "Movie already exist", preferredStyle: .alert)
+            let action = UIAlertAction(title: "OK", style: .cancel, handler: nil)
+            alert.addAction(action)
+            self.present(alert, animated: true, completion: nil)
+        } else {
+            insertItem()
+        }
+    }
+    
     /*
     // MARK: - Navigation
 
